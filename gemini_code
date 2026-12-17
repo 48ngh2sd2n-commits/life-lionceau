@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<title>LIFE 🦁 (Debug)</title>
+<style>
+:root{--bg:#101114;--panel:#1b1d22;--panel2:#24272e;--line:#343840;--gold:#f0cf75;--muted:#9da2ab;--white:#f5f5f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#debugBox{position:fixed;top:0;left:0;right:0;z-index:9999;background:#5c1414;color:#fff;font-size:12px;padding:8px 12px;border-bottom:1px solid #ff6b6b;display:none}
+#splash{height:100svh;position:fixed;inset:0;z-index:20;background:#111;display:flex;align-items:end;padding:32px 22px calc(45px + env(safe-area-inset-bottom));background-image:linear-gradient(0deg,rgba(0,0,0,.90),rgba(0,0,0,.18));background-size:cover;background-position:center}
+.splash-title{font-size:36px;font-weight:800;letter-spacing:3px;color:#f1d38a}
+.splash-sub{color:#ddd;letter-spacing:2px;font-size:11px;margin-top:6px}
+.loader{height:3px;background:#ffffff55;margin-top:24px;border-radius:9px;overflow:hidden}
+.loader:after{content:"";display:block;width:40%;height:100%;background:var(--gold);animation:load 1.4s ease-in-out infinite}
+@keyframes load{from{transform:translateX(-110%)}to{transform:translateX(270%)}}
+#lock{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+.lockbox{width:100%;max-width:360px;text-align:center}
+.lion{font-size:52px}
+.lockbox h1{letter-spacing:3px}
+.lockbox p{color:var(--muted)}
+.pin{width:100%;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:white;text-align:center;font-size:24px;letter-spacing:10px}
+header{padding:calc(16px + env(safe-area-inset-top)) 20px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#101114ed;backdrop-filter:blur(12px);z-index:5}
+.brand{font-weight:800;letter-spacing:1.5px}
+.brand span{color:var(--gold)}
+.iconbtn{background:none;border:0;color:var(--white);font-size:23px}
+main{max-width:760px;margin:auto;padding:20px 16px}
+.eyebrow{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.hello{font-size:29px;margin:7px 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+.quote{font-size:16px;line-height:1.5;margin-top:9px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:15px;min-height:105px}
+.tile .emoji{font-size:22px}
+.tile strong{display:block;margin-top:9px}
+.muted{color:var(--muted);font-size:13px}
+.section-title{font-size:23px;margin:4px 0 16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn{background:var(--gold);color:#181818;border:0;border-radius:12px;padding:12px 15px;font-weight:700}
+.btn.secondary{background:var(--panel2);color:var(--white);border:1px solid var(--line)}
+.btn.small{padding:8px 11px;font-size:13px}
+.field{width:100%;padding:13px 14px;border-radius:11px;border:1px solid var(--line);background:#121419;color:white;margin:6px 0 12px}
+.empty{text-align:center;padding:28px;color:var(--muted)}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#191b20f5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(15px)}
+.nav{background:none;border:0;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:54px}
+.nav b{font-size:21px;font-weight:400}
+.nav.active{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<div id="debugBox"></div>
+
+<div id="splash">
+  <div style="width:100%">
+    <div class="splash-title">LIFE 🦁</div>
+    <div class="splash-sub">BUILD YOUR LEGACY.</div>
+    <div class="loader"></div>
+  </div>
+</div>
+
+<div id="lock" class="hidden">
+  <div class="lockbox">
+    <div class="lion">🦁</div>
+    <h1>LIFE</h1>
+    <p id="lockText">Entre ton code à 4 chiffres (ou clique Continuer)</p>
+    <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+    <p id="pinError" class="muted"></p>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="submitPin()">Continuer</button>
+  </div>
+</div>
+
+<header id="header" class="hidden">
+  <button class="iconbtn" onclick="show('menu')">☰</button>
+  <div class="brand">LIFE <span>🦁</span></div>
+  <button class="iconbtn" onclick="show('home')">↻</button>
+</header>
+
+<main id="app" class="hidden"></main>
+
+<nav class="bottom hidden" id="nav">
+  <button class="nav active" data-page="home" onclick="show('home')"><b>⌂</b>Accueil</button>
+  <button class="nav" data-page="notes" onclick="show('notes')"><b>▤</b>Notes</button>
+  <button class="nav" data-page="agenda" onclick="show('agenda')"><b>▦</b>Agenda</button>
+  <button class="nav" data-page="sport" onclick="show('sport')"><b>♜</b>Sport</button>
+  <button class="nav" data-page="menu" onclick="show('menu')"><b>☰</b>Menu</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function showError(msg) {
+  const box = $('debugBox');
+  box.style.display = 'block';
+  box.textContent = 'ERREUR JS : ' + msg;
+}
+
+window.onerror = function(message, source, lineno) {
+  showError(`${message} (ligne ${lineno})`);
+};
+
+window.addEventListener('unhandledrejection', function(event) {
+  showError(event.reason ? (event.reason.message || event.reason) : 'Promesse rejetée');
+});
+
+const KEY = 'life_lionceau_v1';
+let db = {};
+try {
+  db = JSON.parse(localStorage.getItem(KEY) || '{}');
+} catch (e) {
+  db = {};
+}
+for (const k of ['notes','tasks','goals','events','workouts']) {
+  if (!Array.isArray(db[k])) db[k] = [];
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function initLock() {
+  $('lock').classList.remove('hidden');
+  $('lockText').textContent = db.pin ? 'Entre ton code personnel' : 'Crée ton code personnel à 4 chiffres';
+}
+
+function submitPin() {
+  try {
+    let p = $('pin').value;
+    if (!/^\d{4}$/.test(p)) {
+      $('pinError').textContent = 'Entre exactement 4 chiffres.';
+      return;
+    }
+    if (!db.pin) {
+      db.pin = p;
+      save();
+    } else if (db.pin !== p) {
+      $('pinError').textContent = 'Code incorrect.';
+      return;
+    }
+    $('lock').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    $('header').classList.remove('hidden');
+    $('nav').classList.remove('hidden');
+    show('home');
+  } catch (e) {
+    showError(e.message);
+  }
+}
+
+function show(page) {
+  try {
+    document.querySelectorAll('.nav').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+    const app = $('app');
+    app.innerHTML = `<div class="card"><strong>Page active :</strong> ${esc(page)}</div>`;
+    if (page === 'home') {
+      app.innerHTML += `<h1 class="hello">Bonjour, Lionceau 🦁</h1><div class="card">L'écran d'accueil s'affiche bien. Clique sur une icône en bas pour tester.</div>`;
+    } else {
+      app.innerHTML += `<div class="card">Section <strong>${esc(page)}</strong> chargée avec succès.</div><button class="btn secondary small" onclick="show('home')">Retour accueil</button>`;
+    }
+  } catch (e) {
+    showError(e.message);
+  }
+}
+
+setTimeout(() => {
+  try {
+    $('splash').classList.add('hidden');
+    initLock();
+  } catch (e) {
+    showError(e.message);
+  }
+}, 1000);
+</script>
+</body>
+</html>
