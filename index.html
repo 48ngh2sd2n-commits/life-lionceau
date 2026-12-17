@@ -36,7 +36,7 @@ function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 const $=id=>document.getElementById(id);
 applyWallpaper();setTimeout(()=>{$('splash').classList.add('hidden');initLock()},1500);
 function initLock(){ $('lock').classList.remove('hidden'); $('lockText').textContent=db.pin?'Entre ton code personnel':'Crée ton code personnel à 4 chiffres'; }
-function submitPin(){let p=$('pin').value;if(!/^\d{4}$/.test(p)){$('pinError').textContent='Entre exactement 4 chiffres.';return}if(!db.pin){db.pin=p;save()}else if(db.pin!==p){$('pinError').textContent='Code incorrect.';return}$('lock').classList.add('hidden');$('header').classList.remove('hidden');$('nav').classList.remove('hidden');show('home')}
+function submitPin(){let p=$('pin').value;if(!/^\d{4}$/.test(p)){$('pinError').textContent='Entre exactement 4 chiffres.';return}if(!db.pin){db.pin=p;save()}else if(db.pin!==p){$('pinError').textContent='Code incorrect.';return}$('lock').classList.add('hidden');$('app').classList.remove('hidden');$('header').classList.remove('hidden');$('nav').classList.remove('hidden');show('home')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const today=new Date(), dateStr=today.toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long'});
 const compliments=['Chaque petit progrès compte.','Tu construis quelque chose, un jour à la fois.','Reste régulier : les efforts finissent par payer.','Aujourd’hui, avance à ton rythme.','La discipline se construit dans les petites actions.'];
